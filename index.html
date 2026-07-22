@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Battaglia Navale sul Piano Cartesiano</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap');
+
+  :root{
+    --ink:#16213E;
+    --paper:#F3F6FB;
+    --paper-line:#DDE6F2;
+    --teal:#2E8B8B;
+    --teal-dark:#1F6363;
+    --amber:#E0A93E;
+    --coral:#D6544A;
+    --coral-dark:#B23E36;
+    --card:#FFFFFF;
+    --muted:#5C6B8A;
+    --sky:#EAF2FB;
+    --sea:#E4F2EF;
+    --radius:14px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background-color:var(--paper);
+    background-image:
+      repeating-linear-gradient(0deg, var(--paper-line) 0 1px, transparent 1px 32px),
+      repeating-linear-gradient(90deg, var(--paper-line) 0 1px, transparent 1px 32px);
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{
+    max-width:560px;
+    margin:0 auto;
+    padding:20px 16px 60px;
+  }
+  h1,h2,h3{
+    font-family:'Fraunces',serif;
+    font-weight:600;
+    margin:0 0 4px;
+    letter-spacing:-0.01em;
+  }
+  .eyebrow{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    letter-spacing:0.12em;
+    text-transform:uppercase;
+    color:var(--muted);
+    margin-bottom:6px;
+  }
+  .top-bar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom:20px;
+  }
+  .brand{display:flex;align-items:center;gap:10px;}
+  .brand-mark{width:34px;height:34px;flex-shrink:0;}
+  .home-link{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;
+    color:var(--muted);
+    text-decoration:none;
+    border:1px solid var(--paper-line);
+    background:var(--card);
+    padding:6px 10px;
+    border-radius:8px;
+    cursor:pointer;
+  }
+  .home-link:hover{border-color:var(--teal);color:var(--teal-dark);}
+  .home-link:focus-visible, button:focus-visible{
+    outline:3px solid var(--amber); outline-offset:2px;
+  }
+
+  .card{
+    background:var(--card);
+    border:1px solid var(--paper-line);
+    border-radius:var(--radius);
+    padding:18px;
+    margin-bottom:14px;
+    box-shadow:0 1px 2px rgba(22,33,62,0.04);
+  }
+
+  .btn{
+    font-family:'Inter',sans-serif;
+    font-weight:600;
+    font-size:15px;
+    padding:12px 20px;
+    border-radius:10px;
+    border:none;
+    cursor:pointer;
+    transition:opacity .12s ease, transform .1s ease;
+  }
+  .btn:active{transform:scale(0.98);}
+  .btn-primary{background:var(--ink);color:#fff;}
+  .btn-primary[disabled]{opacity:0.35;cursor:not-allowed;}
+  .btn-secondary{background:transparent;border:1.5px solid var(--paper-line);color:var(--ink);}
+  .btn-row{display:flex;gap:10px;margin-top:8px;flex-wrap:wrap;}
+
+  .feedback-box{
+    border-radius:10px;
+    padding:14px 16px;
+    margin:14px 0;
+    font-size:14.5px;
+    line-height:1.5;
+  }
+  .feedback-box.ok{background:#E3F3EC;border:1px solid var(--teal);}
+  .feedback-box.no{background:#FBEAE8;border:1px solid var(--coral);}
+  .feedback-box.info{background:var(--paper);border:1px dashed var(--paper-line);}
+  .feedback-box b{display:block;font-family:'Fraunces',serif;font-size:15.5px;margin-bottom:4px;}
+
+  .score-hero{text-align:center;padding:24px 10px 10px;}
+  .score-num{font-family:'Fraunces',serif;font-size:44px;font-weight:700;line-height:1;}
+  .score-label{color:var(--muted);font-size:14px;margin-top:6px;}
+
+  .ripasso-body{font-size:14.5px;line-height:1.65;}
+  .ripasso-body ul{padding-left:20px;margin:8px 0;}
+  .ripasso-body li{margin-bottom:6px;}
+
+  .dot{
+    width:11px;height:11px;border-radius:50%;
+    border:2px solid var(--muted);
+    background:transparent;
+    display:inline-block;
+  }
+  .dot.filled-teal{background:var(--teal);border-color:var(--teal);}
+  .dot.filled-coral{background:var(--coral);border-color:var(--coral);}
+
+  .stats-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+    margin-bottom:14px;
+  }
+  .stat-box{
+    background:var(--card);
+    border:1px solid var(--paper-line);
+    border-radius:10px;
+    padding:10px 12px;
+    text-align:center;
+  }
+  .stat-box .num{font-family:'Fraunces',serif;font-size:22px;font-weight:600;}
+  .stat-box .lbl{font-size:11px;color:var(--muted);font-family:'IBM Plex Mono',monospace;text-transform:uppercase;letter-spacing:0.06em;}
+
+  .board-wrap{
+    overflow-x:auto;
+    display:flex;
+    justify-content:center;
+    padding:6px 0 10px;
+  }
+  .board-svg rect.cell{cursor:pointer;}
+  .board-svg rect.cell.fired{cursor:default;}
+  .board-svg rect.cell:active:not(.fired){fill-opacity:0.7;}
+
+  .fleet-list{display:flex;flex-direction:column;gap:8px;margin-top:6px;}
+  .fleet-item{display:flex;align-items:center;justify-content:space-between;font-size:14px;}
+  .fleet-item .fname{display:flex;align-items:center;gap:8px;}
+  .fleet-item .fname .zonebadge{
+    font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--muted);
+    border:1px solid var(--paper-line);border-radius:5px;padding:1px 5px;
+  }
+
+  footer.small{text-align:center;font-size:12px;color:var(--muted);margin-top:30px;}
+  @media (prefers-reduced-motion: reduce){ .btn{transition:none;} }
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+
+<script>
+/* ========================= CONFIG ========================= */
+
+const RANGE = 10;      // coordinate range -10..10
+const CELL = 14;        // px per cell
+const MARGIN = 22;      // px for axis labels
+const GRID_PX = (2*RANGE+1)*CELL;
+const SVG_SIZE = GRID_PX + MARGIN;
+
+const FLEET_DEF = [
+  {name:'Portaerei', size:5, zone:'sky'},
+  {name:'Caccia', size:2, zone:'sky'},
+  {name:'Corazzata', size:4, zone:'sea'},
+  {name:'Sommergibile', size:3, zone:'sea'},
+  {name:'Motosilurante', size:2, zone:'sea'}
+];
+
+const STORAGE_KEY = 'battaglia-navale-best-v1';
+let best = null;
+
+async function loadBest(){
+  try{
+    const res = await window.storage.get(STORAGE_KEY, false);
+    if(res && res.value) best = JSON.parse(res.value);
+  }catch(e){ best = null; }
+}
+async function saveBest(){
+  try{ await window.storage.set(STORAGE_KEY, JSON.stringify(best), false); }
+  catch(e){ console.error('Storage error', e); }
+}
+
+/* ========================= GAME LOGIC ========================= */
+
+function randInt(min, max){ return Math.floor(Math.random()*(max-min+1))+min; }
+
+function placeFleet(){
+  const ships = FLEET_DEF.map((f,i)=>({...f, id:i, cells:[], hits:new Set()}));
+  const occupied = new Set();
+  ships.forEach(ship=>{
+    const yMin = ship.zone==='sky' ? 1 : -RANGE;
+    const yMax = ship.zone==='sky' ? RANGE : -1;
+    let placed = false, attempts = 0;
+    while(!placed && attempts < 800){
+      attempts++;
+      const horizontal = Math.random() < 0.5;
+      let x0, y0;
+      if(horizontal){
+        x0 = randInt(-RANGE, RANGE-ship.size+1);
+        y0 = randInt(yMin, yMax);
+      } else {
+        x0 = randInt(-RANGE, RANGE);
+        y0 = randInt(yMin, yMax-ship.size+1);
+      }
+      const cells = [];
+      for(let i=0;i<ship.size;i++){
+        const cx = horizontal ? x0+i : x0;
+        const cy = horizontal ? y0 : y0+i;
+        cells.push(cx+','+cy);
+      }
+      const valid = cells.every(c=>{
+        const [cx,cy] = c.split(',').map(Number);
+        return cx>=-RANGE && cx<=RANGE && cy>=yMin && cy<=yMax && !occupied.has(c);
+      });
+      if(valid){
+        cells.forEach(c=>occupied.add(c));
+        ship.cells = cells;
+        placed = true;
+      }
+    }
+  });
+  return ships;
+}
+
+function newGame(){
+  const ships = placeFleet();
+  const cellMap = new Map();
+  ships.forEach(ship=> ship.cells.forEach(c=> cellMap.set(c, ship.id)));
+  return {
+    ships, cellMap,
+    fired: new Map(), // "x,y" -> 'hit' | 'miss'
+    shots:0, hits:0,
+    coordCorrect:0, coordTotal:0,
+    sunkCount:0,
+    shotStage:null, // null | 'verify' | 'revealed'
+    shotData:null
+  };
+}
+
+let game = null;
+let state = { screen:'home' };
+
+/* ========================= RENDER HELPERS ========================= */
+
+function el(html){
+  const d = document.createElement('div');
+  d.innerHTML = html.trim();
+  return d.firstElementChild;
+}
+function render(){
+  const app = document.getElementById('app');
+  app.innerHTML = '';
+  app.appendChild(buildScreen());
+  window.scrollTo(0,0);
+}
+function topBar(showHome){
+  return `
+  <div class="top-bar">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="2" y="2" width="36" height="36" rx="9" fill="#16213E"/>
+        <path d="M10 28 L18 14 L23 22 L30 11" stroke="#E0A93E" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <div>
+        <div class="eyebrow">Simulatore</div>
+        <h1 style="font-size:19px;">Matematica</h1>
+      </div>
+    </div>
+    ${showHome ? '<span class="home-link" id="btn-home">Home</span>' : ''}
+  </div>`;
+}
+function attachHome(node){
+  const b = node.querySelector('#btn-home');
+  if(b) b.addEventListener('click', ()=>{ state = {screen:'home'}; render(); });
+}
+
+/* ========================= BOARD SVG ========================= */
+
+function colOf(x){ return x + RANGE; }
+function rowOf(y){ return RANGE - y; }
+
+function buildBoardSVG(){
+  let rects = '';
+  for(let row=0; row<=2*RANGE; row++){
+    const y = RANGE - row;
+    for(let col=0; col<=2*RANGE; col++){
+      const x = col - RANGE;
+      const key = x+','+y;
+      const px = MARGIN + col*CELL;
+      const py = row*CELL;
+      const firedState = game.fired.get(key);
+      let sunkShip = null;
+      if(game.cellMap.has(key)){
+        const sh = game.ships[game.cellMap.get(key)];
+        if(sh.hits.size === sh.size) sunkShip = sh;
+      }
+      let fill;
+      if(sunkShip){ fill = '#16213E'; }
+      else if(firedState === 'hit'){ fill = '#F6D8D4'; }
+      else if(firedState === 'miss'){ fill = (y>0?'#EAF2FB':(y<0?'#E4F2EF':'#F3F6FB')); }
+      else { fill = (y>0?'#EAF2FB':(y<0?'#E4F2EF':'#F3F6FB')); }
+      const firedClass = firedState ? 'fired' : '';
+      rects += `<rect class="cell ${firedClass}" data-x="${x}" data-y="${y}" x="${px}" y="${py}" width="${CELL}" height="${CELL}" fill="${fill}" stroke="#DDE6F2" stroke-width="0.5"/>`;
+      if(firedState === 'hit' && !sunkShip){
+        rects += `<line x1="${px+3}" y1="${py+3}" x2="${px+CELL-3}" y2="${py+CELL-3}" stroke="#B23E36" stroke-width="1.8"/>`;
+        rects += `<line x1="${px+CELL-3}" y1="${py+3}" x2="${px+3}" y2="${py+CELL-3}" stroke="#B23E36" stroke-width="1.8"/>`;
+      } else if(firedState === 'miss'){
+        rects += `<circle cx="${px+CELL/2}" cy="${py+CELL/2}" r="2" fill="#5C6B8A"/>`;
+      }
+    }
+  }
+  // axis lines
+  const axisXpx = MARGIN + colOf(0)*CELL;
+  const axisYpx = rowOf(0)*CELL;
+  const axisLines = `
+    <line x1="${MARGIN}" y1="${axisYpx}" x2="${MARGIN+GRID_PX}" y2="${axisYpx}" stroke="#16213E" stroke-width="2"/>
+    <line x1="${axisXpx}" y1="0" x2="${axisXpx}" y2="${GRID_PX}" stroke="#16213E" stroke-width="2"/>
+  `;
+  // ticks every 5
+  let ticks = '';
+  [-10,-5,0,5,10].forEach(v=>{
+    const px = MARGIN + colOf(v)*CELL;
+    const py = rowOf(v)*CELL;
+    ticks += `<text x="${px}" y="${GRID_PX+13}" font-size="8" fill="#5C6B8A" font-family="IBM Plex Mono, monospace" text-anchor="middle">${v}</text>`;
+    ticks += `<text x="${MARGIN-5}" y="${py+3}" font-size="8" fill="#5C6B8A" font-family="IBM Plex Mono, monospace" text-anchor="end">${v}</text>`;
+  });
+  const zoneLabels = `
+    <text x="${MARGIN+GRID_PX/2}" y="14" font-size="9" fill="#2E8B8B" font-family="IBM Plex Mono, monospace" text-anchor="middle">CIELO</text>
+    <text x="${MARGIN+GRID_PX/2}" y="${GRID_PX-6}" font-size="9" fill="#1F6363" font-family="IBM Plex Mono, monospace" text-anchor="middle">MARE</text>
+  `;
+  let selectionMarker = '';
+  if(game.shotStage && game.shotData){
+    const sx = game.shotData.x, sy = game.shotData.y;
+    const spx = MARGIN + colOf(sx)*CELL + CELL/2;
+    const spy = rowOf(sy)*CELL + CELL/2;
+    selectionMarker = `<circle cx="${spx}" cy="${spy}" r="4.5" fill="#E0A93E" stroke="#16213E" stroke-width="1.2"/>`;
+  }
+  return `<svg class="board-svg" width="${SVG_SIZE}" height="${SVG_SIZE+14}" viewBox="0 0 ${SVG_SIZE} ${SVG_SIZE+14}" xmlns="http://www.w3.org/2000/svg">
+    ${rects}
+    ${axisLines}
+    ${zoneLabels}
+    ${ticks}
+    ${selectionMarker}
+  </svg>`;
+}
+
+/* ========================= SCREENS ========================= */
+
+function buildScreen(){
+  if(state.screen === 'home') return screenHome();
+  if(state.screen === 'game') return screenGame();
+  if(state.screen === 'victory') return screenVictory();
+  return screenHome();
+}
+
+function screenHome(){
+  const bestBox = best ? `
+    <div class="stats-grid">
+      <div class="stat-box"><div class="num">${best.shots}</div><div class="lbl">Miglior punteggio (colpi)</div></div>
+      <div class="stat-box"><div class="num">${best.coordAccuracy}%</div><div class="lbl">Miglior precisione coordinate</div></div>
+    </div>` : '';
+  const wrap = el(`<div>${topBar(false)}
+    <div class="eyebrow" style="margin-top:6px;">Battaglia navale sul piano cartesiano</div>
+    <h2>Affonda la flotta nemica</h2>
+    <div class="card ripasso-body">
+      <p>Il computer ha nascosto una flotta sul piano cartesiano, da -10 a 10 su entrambi gli assi. L'asse delle x è l'<b>orizzonte</b>: sopra c'è il <b>cielo</b> (dove volano portaerei e caccia), sotto c'è il <b>mare</b> (dove navigano corazzate, sommergibili e motosiluranti).</p>
+      <p>Clicca una cella per sparare. Prima di ogni colpo, dovrai verificare se le coordinate mostrate corrispondono davvero alla cella scelta: è proprio lì che si gioca la vera sfida!</p>
+      <p><b>Flotta nemica:</b></p>
+      <ul>
+        <li>Portaerei (5 celle, cielo)</li>
+        <li>Caccia (2 celle, cielo)</li>
+        <li>Corazzata (4 celle, mare)</li>
+        <li>Sommergibile (3 celle, mare)</li>
+        <li>Motosilurante (2 celle, mare)</li>
+      </ul>
+    </div>
+    ${bestBox}
+    <div class="btn-row">
+      <button class="btn btn-primary" id="btn-start">Inizia la partita</button>
+    </div>
+    <footer class="small">I tuoi migliori risultati vengono salvati automaticamente su questo dispositivo.</footer>
+  </div>`);
+  attachHome(wrap);
+  wrap.querySelector('#btn-start').addEventListener('click', ()=>{
+    game = newGame();
+    state = { screen:'game' };
+    render();
+  });
+  return wrap;
+}
+
+function fleetListHTML(){
+  return `<div class="fleet-list">${game.ships.map(sh=>{
+    const sunk = sh.hits.size === sh.size;
+    const zoneLabel = sh.zone==='sky' ? 'Cielo' : 'Mare';
+    return `<div class="fleet-item">
+      <span class="fname"><span class="dot ${sunk?'filled-coral':''}"></span> ${sh.name} <span class="zonebadge">${zoneLabel} · ${sh.size} celle</span></span>
+      <span style="color:var(--muted);font-size:12.5px;">${sunk ? 'Affondata' : (sh.hits.size>0 ? sh.hits.size+'/'+sh.size+' colpita' : '')}</span>
+    </div>`;
+  }).join('')}</div>`;
+}
+
+function screenGame(){
+  const accuracy = game.shots ? Math.round((game.hits/game.shots)*100) : 0;
+  const coordAcc = game.coordTotal ? Math.round((game.coordCorrect/game.coordTotal)*100) : 0;
+
+  const wrap = el(`<div>${topBar(true)}
+    <div class="eyebrow">Battaglia navale sul piano cartesiano</div>
+    <h2>In battaglia</h2>
+    <div class="stats-grid">
+      <div class="stat-box"><div class="num">${game.shots}</div><div class="lbl">Colpi sparati</div></div>
+      <div class="stat-box"><div class="num">${accuracy}%</div><div class="lbl">Precisione tiro</div></div>
+      <div class="stat-box"><div class="num">${game.sunkCount}/${game.ships.length}</div><div class="lbl">Navi affondate</div></div>
+      <div class="stat-box"><div class="num">${coordAcc}%</div><div class="lbl">Precisione coordinate</div></div>
+    </div>
+    <div class="card">
+      <div class="board-wrap" id="board-wrap"></div>
+      <div id="panel"></div>
+    </div>
+    <div class="card">
+      <div class="eyebrow">Flotta nemica</div>
+      ${fleetListHTML()}
+    </div>
+  </div>`);
+  attachHome(wrap);
+
+  const boardWrap = wrap.querySelector('#board-wrap');
+  boardWrap.innerHTML = buildBoardSVG();
+
+  const svgEl = boardWrap.querySelector('svg');
+  svgEl.addEventListener('click', (e)=>{
+    const rect = e.target.closest('rect.cell');
+    if(!rect) return;
+    if(rect.classList.contains('fired')) return;
+    if(game.shotStage) return; // a shot is already in progress
+    const x = parseInt(rect.getAttribute('data-x'),10);
+    const y = parseInt(rect.getAttribute('data-y'),10);
+    startShot(x,y);
+  });
+
+  renderPanel(wrap);
+
+  return wrap;
+}
+
+function startShot(x,y){
+  let lx = x, ly = y, labelCorrect = true;
+  if(Math.random() < 0.45){
+    labelCorrect = false;
+    const variant = randInt(0,3);
+    if(variant===0){ lx = x + (Math.random()<0.5?1:-1); }
+    else if(variant===1){ ly = y + (Math.random()<0.5?1:-1); }
+    else if(variant===2){ lx = y; ly = x; } // swapped coordinates
+    else { lx = -x; }
+    if(lx === x && ly === y) labelCorrect = true; // safety net if mutation had no effect
+  }
+  game.shotStage = 'verify';
+  game.shotData = { x, y, lx, ly, labelCorrect, userAnswer:null, isHit:null, sunkShip:null };
+  render();
+}
+
+function renderPanel(wrap){
+  const panel = wrap.querySelector('#panel');
+  const sd = game.shotData;
+
+  if(game.shotStage === null){
+    panel.innerHTML = `<div class="feedback-box info"><b>Il tuo turno</b>Clicca una cella della griglia per sparare.</div>`;
+    return;
+  }
+
+  if(game.shotStage === 'verify'){
+    panel.innerHTML = `<div class="feedback-box info">
+      <b>Verifica le coordinate</b>
+      Hai selezionato una cella. Il sistema dice: "Punto selezionato: (${sd.lx}, ${sd.ly})".<br>
+      È corretto?
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-primary" id="btn-vero">Vero</button>
+      <button class="btn btn-primary" id="btn-falso">Falso</button>
+    </div>`;
+    panel.querySelector('#btn-vero').addEventListener('click', ()=> answerVerify(true));
+    panel.querySelector('#btn-falso').addEventListener('click', ()=> answerVerify(false));
+    return;
+  }
+
+  if(game.shotStage === 'revealed'){
+    const verifyOk = sd.userAnswer === sd.labelCorrect;
+    const verifyBox = `<div class="feedback-box ${verifyOk?'ok':'no'}">
+      <b>${verifyOk ? 'Coordinate verificate correttamente!' : 'Attenzione alle coordinate.'}</b>
+      La cella su cui hai sparato è davvero (${sd.x}, ${sd.y}).${sd.labelCorrect ? '' : ` L'etichetta mostrata (${sd.lx}, ${sd.ly}) era sbagliata.`}
+    </div>`;
+    const shotBox = `<div class="feedback-box ${sd.isHit?'ok':'no'}">
+      <b>${sd.isHit ? 'Colpito!' : 'Mancato.'}</b>
+      ${sd.isHit ? (sd.sunkShip ? `Hai affondato: ${sd.sunkShip.name}!` : 'Hai colpito una nave, continua a cercarla.') : 'Nessuna nave in questa cella.'}
+    </div>`;
+    panel.innerHTML = verifyBox + shotBox + `<div class="btn-row"><button class="btn btn-primary" id="btn-continue">Continua</button></div>`;
+    panel.querySelector('#btn-continue').addEventListener('click', ()=>{
+      game.shotStage = null;
+      game.shotData = null;
+      if(game.sunkCount === game.ships.length){
+        finishGame();
+      } else {
+        render();
+      }
+    });
+    return;
+  }
+}
+
+function answerVerify(answer){
+  const sd = game.shotData;
+  sd.userAnswer = answer;
+  game.coordTotal++;
+  if(answer === sd.labelCorrect) game.coordCorrect++;
+
+  const key = sd.x+','+sd.y;
+  const isHit = game.cellMap.has(key);
+  sd.isHit = isHit;
+  game.shots++;
+  if(isHit){
+    game.hits++;
+    const ship = game.ships[game.cellMap.get(key)];
+    ship.hits.add(key);
+    game.fired.set(key, 'hit');
+    if(ship.hits.size === ship.size){
+      sd.sunkShip = ship;
+      game.sunkCount++;
+    }
+  } else {
+    game.fired.set(key, 'miss');
+  }
+  game.shotStage = 'revealed';
+  render();
+}
+
+function finishGame(){
+  const accuracy = Math.round((game.hits/game.shots)*100);
+  const coordAcc = Math.round((game.coordCorrect/game.coordTotal)*100);
+  if(!best || game.shots < best.shots){
+    best = { shots: game.shots, coordAccuracy: coordAcc };
+    saveBest();
+  } else if(coordAcc > best.coordAccuracy){
+    best.coordAccuracy = coordAcc;
+    saveBest();
+  }
+  state = { screen:'victory', finalShots: game.shots, finalAccuracy: accuracy, finalCoordAcc: coordAcc };
+  render();
+}
+
+function screenVictory(){
+  const wrap = el(`<div>${topBar(true)}
+    <div class="eyebrow">Battaglia navale sul piano cartesiano</div>
+    <div class="card score-hero">
+      <div class="score-num">🏆</div>
+      <h2 style="margin-top:8px;">Flotta affondata!</h2>
+      <div class="score-label">Hai vinto in ${state.finalShots} colpi</div>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-box"><div class="num">${state.finalAccuracy}%</div><div class="lbl">Precisione tiro</div></div>
+      <div class="stat-box"><div class="num">${state.finalCoordAcc}%</div><div class="lbl">Precisione coordinate</div></div>
+    </div>
+    <div class="btn-row" style="justify-content:center;">
+      <button class="btn btn-primary" id="btn-again">Gioca ancora</button>
+    </div>
+  </div>`);
+  attachHome(wrap);
+  wrap.querySelector('#btn-again').addEventListener('click', ()=>{
+    game = newGame();
+    state = { screen:'game' };
+    render();
+  });
+  return wrap;
+}
+
+/* ========================= INIT ========================= */
+
+(async function init(){
+  await loadBest();
+  render();
+})();
+</script>
+</body>
+</html>
